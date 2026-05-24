@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bataille</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="table">
+    <div class="ambient"></div>
+
+    <!-- Player 2 (left) -->
+    <section class="player player-2">
+      <div class="piles">
+        <div class="pile won-pile"  id="p2-won"  data-label="Gagnées"></div>
+        <div class="pile draw-pile" id="p2-draw" data-label="Pioche"></div>
+      </div>
+      <div class="player-info">
+        <span class="player-name">Joueur 2</span>
+        <span class="player-counts">
+          <span id="p2-draw-count">26</span><span class="sep">·</span><span id="p2-won-count">0</span>
+        </span>
+      </div>
+    </section>
+
+    <!-- Battlefield (center) -->
+    <section class="battlefield">
+      <div class="slot slot-2" id="slot-2"></div>
+      <div class="vs-divider">
+        <div class="vs-line"></div>
+        <div class="vs-text">VS</div>
+        <div class="vs-line"></div>
+      </div>
+      <div class="slot slot-1" id="slot-1"></div>
+      <div class="spoils-indicator" id="spoils-indicator" hidden>
+        <span id="spoils-count">0</span> en jeu
+      </div>
+    </section>
+
+    <!-- Player 1 (right) -->
+    <section class="player player-1">
+      <div class="piles">
+        <div class="pile won-pile"  id="p1-won"  data-label="Gagnées"></div>
+        <div class="pile draw-pile" id="p1-draw" data-label="Pioche"></div>
+      </div>
+      <div class="player-info">
+        <span class="player-name">Joueur 1</span>
+        <span class="player-counts">
+          <span id="p1-draw-count">26</span><span class="sep">·</span><span id="p1-won-count">0</span>
+        </span>
+      </div>
+    </section>
+
+    <!-- Action button -->
+    <button class="action-button" id="action-button">
+      <span class="action-label">Bataille</span>
+      <span class="action-hint">Cliquer ou Espace</span>
+    </button>
+
+    <!-- Floating cards layer -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Game-over modal -->
+    <div class="modal" id="game-over" hidden>
+      <div class="modal-card">
+        <div class="modal-title" id="game-over-title">Victoire !</div>
+        <div class="modal-subtitle" id="game-over-subtitle">Joueur 1 remporte la partie</div>
+        <button class="modal-button" id="restart-button">Rejouer</button>
+      </div>
+    </div>
+
+    <!-- Phase toast -->
+    <div class="phase-toast" id="phase-toast" hidden></div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

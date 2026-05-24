@@ -1,0 +1,569 @@
+/* ============================================
+   Bataille — card game styles
+   ============================================ */
+
+:root {
+  --card-w: 110px;
+  --card-h: 160px;
+  --card-radius: 10px;
+
+  --felt-1: #1a5f3a;
+  --felt-2: #0a2f1c;
+  --gold:   #d4af37;
+  --gold-2: #b8941f;
+  --red:    #c1272d;
+  --black:  #1a1a1a;
+
+  --back-1: #6b1414;
+  --back-2: #2e0707;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-snap: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  color: #fff;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at center, var(--felt-1) 0%, var(--felt-2) 75%, #050f08 100%),
+    #050f08;
+}
+
+/* subtle noise/texture on the felt */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  pointer-events: none;
+  background-image:
+    repeating-radial-gradient(circle at 50% 50%, rgba(0,0,0,0.04) 0px, rgba(0,0,0,0.04) 1px, transparent 1px, transparent 4px);
+  mix-blend-mode: multiply;
+  opacity: 0.6;
+}
+
+/* ============================================
+   Table layout — horizontal (P2 left, battle center, P1 right)
+   ============================================ */
+
+.table {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1fr;
+  align-items: center;
+  padding: 32px 40px 130px 40px; /* extra bottom for the action button */
+  gap: 24px;
+}
+
+.ambient {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 50%, rgba(255,220,150,0.08) 0%, transparent 60%);
+}
+
+/* ============================================
+   Player columns
+   ============================================ */
+
+.player {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  position: relative;
+  z-index: 2;
+}
+
+.player-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  min-width: 140px;
+  text-align: center;
+}
+
+.player-name {
+  font-size: 12px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.55);
+  font-weight: 600;
+}
+
+.player-counts {
+  font-size: 28px;
+  font-weight: 300;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 1px;
+}
+
+.player-counts .sep {
+  margin: 0 8px;
+  color: rgba(255,255,255,0.25);
+}
+
+.piles {
+  display: flex;
+  flex-direction: column;
+  gap: 38px;       /* room for the pile label between the two piles */
+  align-items: center;
+}
+
+/* ============================================
+   Piles (draw + won)
+   ============================================ */
+
+.pile {
+  width: var(--card-w);
+  height: var(--card-h);
+  position: relative;
+  border-radius: var(--card-radius);
+}
+
+.pile::after {
+  content: attr(data-label);
+  position: absolute;
+  bottom: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.35);
+  white-space: nowrap;
+}
+
+.pile.empty {
+  border: 2px dashed rgba(255,255,255,0.1);
+}
+
+.pile.empty::before {
+  content: '';
+  position: absolute; inset: 12px;
+  border-radius: calc(var(--card-radius) - 4px);
+  background: rgba(0,0,0,0.15);
+}
+
+/* Each card stacked in a pile */
+.pile-card {
+  position: absolute;
+  width: var(--card-w);
+  height: var(--card-h);
+  top: 0; left: 0;
+  border-radius: var(--card-radius);
+  box-shadow:
+    0 4px 8px rgba(0,0,0,0.35),
+    0 1px 2px rgba(0,0,0,0.4);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.pile-card.back   { background: var(--back-pattern); }
+.pile-card.face   { background: #f8f5ed; }
+
+/* ============================================
+   Card back pattern (shared)
+   ============================================ */
+
+:root {
+  --back-pattern:
+    repeating-linear-gradient(45deg,  rgba(255,255,255,0.06) 0, rgba(255,255,255,0.06) 1px, transparent 1px, transparent 6px),
+    repeating-linear-gradient(-45deg, rgba(0,0,0,0.18)        0, rgba(0,0,0,0.18)        1px, transparent 1px, transparent 6px),
+    linear-gradient(135deg, var(--back-1) 0%, var(--back-2) 100%);
+}
+
+/* ============================================
+   Battlefield
+   ============================================ */
+
+.battlefield {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  position: relative;
+  z-index: 1;
+}
+
+.slot {
+  width: var(--card-w);
+  height: var(--card-h);
+  border-radius: var(--card-radius);
+  border: 2px dashed rgba(255,255,255,0.12);
+  position: relative;
+}
+
+.vs-divider {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  height: 200px;
+  opacity: 0.45;
+}
+
+.vs-line {
+  flex: 1;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, rgba(255,255,255,0.4), transparent);
+}
+
+.vs-text {
+  font-size: 14px;
+  letter-spacing: 6px;
+  font-weight: 300;
+  color: rgba(255,255,255,0.55);
+}
+
+.spoils-indicator {
+  position: absolute;
+  bottom: -54px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  background: rgba(212, 175, 55, 0.15);
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  border-radius: 20px;
+  color: var(--gold);
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.7; }
+  50%      { opacity: 1; }
+}
+
+/* ============================================
+   Card (the animated full card with flip)
+   ============================================ */
+
+.card {
+  position: absolute;
+  width: var(--card-w);
+  height: var(--card-h);
+  transform-style: preserve-3d;
+  pointer-events: none;
+  will-change: transform;
+  /* Internal flip handled via inner element */
+}
+
+.card-inner {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.55s var(--ease-in-out);
+  will-change: transform;
+}
+
+.card.flipped .card-inner {
+  transform: rotateY(180deg);
+}
+
+/* Player 2 cards land "upside-down" naturally — we keep them readable though */
+.card-face, .card-back {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--card-radius);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow:
+    0 8px 24px rgba(0,0,0,0.5),
+    0 2px 6px rgba(0,0,0,0.35);
+}
+
+.card-back {
+  background: var(--back-pattern);
+  border: 3px solid rgba(212, 175, 55, 0.35);
+}
+
+.card-back::after {
+  content: '♠';
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 42px;
+  color: rgba(212, 175, 55, 0.55);
+  text-shadow: 0 2px 4px rgba(0,0,0,0.6);
+}
+
+.card-face {
+  background: linear-gradient(180deg, #fefefe 0%, #f1eee2 100%);
+  color: var(--black);
+  transform: rotateY(180deg);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 8px 10px;
+  font-family: 'Georgia', 'Times New Roman', serif;
+  border: 1px solid rgba(0,0,0,0.05);
+}
+
+.card-face.red { color: var(--red); }
+
+.corner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  font-weight: 700;
+}
+
+.corner .rank { font-size: 22px; }
+.corner .suit { font-size: 18px; margin-top: 2px; }
+
+.corner.br {
+  align-self: flex-end;
+  transform: rotate(180deg);
+}
+
+.center-suit {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 56px;
+  line-height: 1;
+  text-shadow: 0 2px 0 rgba(0,0,0,0.05);
+}
+
+/* Winner glow */
+.card.winner .card-face {
+  animation: winnerGlow 0.8s ease-in-out;
+  box-shadow:
+    0 0 0 2px var(--gold),
+    0 0 30px 4px rgba(212,175,55,0.7),
+    0 8px 24px rgba(0,0,0,0.5);
+}
+
+@keyframes winnerGlow {
+  0%   { box-shadow: 0 0 0 0 rgba(212,175,55,0), 0 8px 24px rgba(0,0,0,0.5); }
+  50%  { box-shadow: 0 0 0 3px var(--gold), 0 0 40px 8px rgba(212,175,55,0.85), 0 8px 24px rgba(0,0,0,0.5); }
+  100% { box-shadow: 0 0 0 2px var(--gold), 0 0 30px 4px rgba(212,175,55,0.7),  0 8px 24px rgba(0,0,0,0.5); }
+}
+
+/* Loser dims slightly */
+.card.loser .card-face {
+  filter: brightness(0.7) saturate(0.7);
+  transition: filter 0.4s ease;
+}
+
+/* ============================================
+   Action button (bottom)
+   ============================================ */
+
+.action-button {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 18px 56px;
+  background: linear-gradient(180deg, var(--gold) 0%, var(--gold-2) 100%);
+  border: none;
+  border-radius: 999px;
+  color: #2a1810;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  z-index: 10;
+  box-shadow:
+    0 8px 24px rgba(0,0,0,0.5),
+    0 2px 4px rgba(212,175,55,0.4),
+    inset 0 1px 0 rgba(255,255,255,0.4),
+    inset 0 -2px 4px rgba(0,0,0,0.2);
+  transition: transform 0.15s var(--ease-out), box-shadow 0.15s ease, filter 0.2s ease;
+}
+
+.action-button .action-label {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+}
+
+.action-button .action-hint {
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(42, 24, 16, 0.6);
+}
+
+.action-button:hover {
+  transform: translateX(-50%) translateY(-2px);
+  box-shadow:
+    0 12px 28px rgba(0,0,0,0.55),
+    0 4px 8px rgba(212,175,55,0.55),
+    inset 0 1px 0 rgba(255,255,255,0.5),
+    inset 0 -2px 4px rgba(0,0,0,0.2);
+}
+
+.action-button:active {
+  transform: translateX(-50%) translateY(1px);
+}
+
+.action-button:disabled {
+  filter: grayscale(0.6) brightness(0.7);
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* ============================================
+   Overlay for animating cards
+   ============================================ */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  perspective: 1400px;
+}
+
+/* ============================================
+   Game over modal
+   ============================================ */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  animation: fadeIn 0.4s ease;
+}
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.modal[hidden] { display: none; }
+
+.modal-card {
+  background: linear-gradient(180deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.02) 100%);
+  border: 1px solid rgba(212,175,55,0.4);
+  border-radius: 16px;
+  padding: 48px 64px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+  animation: modalIn 0.5s var(--ease-snap);
+}
+
+@keyframes modalIn {
+  from { transform: scale(0.85) translateY(20px); opacity: 0; }
+  to   { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+.modal-title {
+  font-size: 42px;
+  font-weight: 200;
+  letter-spacing: 8px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 12px;
+  text-shadow: 0 2px 12px rgba(212,175,55,0.4);
+}
+
+.modal-subtitle {
+  font-size: 16px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.7);
+  margin-bottom: 32px;
+}
+
+.modal-button {
+  padding: 14px 40px;
+  background: linear-gradient(180deg, var(--gold) 0%, var(--gold-2) 100%);
+  border: none;
+  border-radius: 999px;
+  color: #2a1810;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+  transition: transform 0.15s var(--ease-out);
+}
+
+.modal-button:hover { transform: translateY(-2px); }
+.modal-button:active { transform: translateY(1px); }
+
+/* ============================================
+   Phase toast (e.g., "Recyclage des plis...")
+   ============================================ */
+
+.phase-toast {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 14px 32px;
+  background: rgba(0,0,0,0.7);
+  border: 1px solid rgba(212,175,55,0.5);
+  border-radius: 999px;
+  color: var(--gold);
+  font-size: 12px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  z-index: 60;
+  animation: toastIn 0.4s var(--ease-snap);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+}
+
+.phase-toast[hidden] { display: none; }
+
+@keyframes toastIn {
+  from { transform: translate(-50%, -50%) scale(0.8); opacity: 0; }
+  to   { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+
+/* ============================================
+   Responsive
+   ============================================ */
+
+@media (max-width: 900px) {
+  :root { --card-w: 86px; --card-h: 124px; }
+  .table { padding: 20px 18px 110px; gap: 12px; grid-template-columns: 1fr 1.3fr 1fr; }
+  .piles { gap: 30px; }
+  .player { gap: 20px; }
+  .player-info { min-width: 90px; }
+  .player-counts { font-size: 22px; }
+  .battlefield { gap: 14px; }
+  .vs-divider { height: 150px; gap: 10px; }
+  .vs-text { font-size: 11px; letter-spacing: 4px; }
+  .action-button { padding: 14px 36px; }
+  .action-button .action-label { font-size: 14px; letter-spacing: 4px; }
+}
+
+@media (max-width: 620px) {
+  :root { --card-w: 64px; --card-h: 92px; }
+  .table { padding: 14px 10px 96px; gap: 6px; }
+  .piles { gap: 26px; }
+  .player { gap: 14px; }
+  .player-name { font-size: 10px; letter-spacing: 2px; }
+  .player-counts { font-size: 18px; }
+  .battlefield { gap: 8px; }
+  .vs-divider { height: 110px; }
+  .vs-text { font-size: 10px; letter-spacing: 3px; }
+}
